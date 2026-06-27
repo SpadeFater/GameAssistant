@@ -1,0 +1,304 @@
+﻿<!DOCTYPE html>
+{% load static %}
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>原神图鉴 · 提瓦特角色百科</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/yuanshen.css' %}">
+</head>
+<body>
+
+<a href="/" class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i> 返回大厅</a>
+<button class="gacha-float-btn" id="gachaFloatBtn" title="抽卡模拟器">
+    <i class="fas fa-gem"></i> <span>十连抽</span>
+</button>
+
+<div class="container">
+    <div class="header">
+        <h1>✨ 原神图鉴</h1>
+        <p>— 提瓦特角色百科 · 跨越尘世的探索之旅 —</p>
+        <div class="divider"></div>
+        <span class="total-badge"><i class="fas fa-star"></i> 共 {{ stats.total }} 位角色</span>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-num">{{ stats.total }}</div>
+            <div class="stat-label">角色总数</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num" style="color:#d4a84a;">{{ stats.count_5star }}</div>
+            <div class="stat-label">五星角色</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num" style="color:#b080c0;">{{ stats.count_4star }}</div>
+            <div class="stat-label">四星角色</div>
+        </div>
+    </div>
+
+    <div class="tab-nav">
+        <button class="tab-btn active" data-tab="characters"><i class="fas fa-user"></i> 角色图鉴 <span class="tab-count">{{ stats.total }}</span></button>
+        <button class="tab-btn" data-tab="weapons"><i class="fas fa-sword"></i> 武器图鉴</button>
+        <button class="tab-btn" data-tab="artifacts"><i class="fas fa-crown"></i> 圣遗物图鉴</button>
+    </div>
+
+    <!-- ========== 角色面板 ========== -->
+    <div class="tab-panel active" id="panel-characters">
+        <div class="controls">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="搜索角色名称...">
+            </div>
+            <div class="sort-box">
+                <select id="sortSelect">
+                    <option value="default">📋 默认排序</option>
+                    <option value="hp-desc">❤️ HP 高→低</option>
+                    <option value="atk-desc">⚔️ ATK 高→低</option>
+                    <option value="def-desc">🛡️ DEF 高→低</option>
+                    <option value="stars-desc">⭐ 星级高→低</option>
+                    <option value="name-asc">🔤 名称 A→Z</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <span class="filter-label">元素</span>
+            <div class="filter-group" id="elementFilters">
+                <button class="filter-btn active" data-filter="all">全部</button>
+                <button class="filter-btn" data-filter="火">🔥 火</button>
+                <button class="filter-btn" data-filter="水">💧 水</button>
+                <button class="filter-btn" data-filter="风">🍃 风</button>
+                <button class="filter-btn" data-filter="雷">⚡ 雷</button>
+                <button class="filter-btn" data-filter="冰">❄️ 冰</button>
+                <button class="filter-btn" data-filter="岩">🪨 岩</button>
+                <button class="filter-btn" data-filter="草">🌿 草</button>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <span class="filter-label">武器</span>
+            <div class="filter-group" id="weaponFilters">
+                <button class="filter-btn active" data-filter="all">全部</button>
+                <button class="filter-btn" data-filter="单手剑">🗡️ 单手剑</button>
+                <button class="filter-btn" data-filter="双手剑">⚔️ 双手剑</button>
+                <button class="filter-btn" data-filter="长柄武器">🔱 长柄武器</button>
+                <button class="filter-btn" data-filter="弓">🏹 弓</button>
+                <button class="filter-btn" data-filter="法器">📖 法器</button>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <span class="filter-label">地区</span>
+            <div class="filter-group" id="regionFilters">
+                <button class="filter-btn active" data-filter="all">全部</button>
+                <button class="filter-btn" data-filter="蒙德">🏰 蒙德</button>
+                <button class="filter-btn" data-filter="璃月">🏮 璃月</button>
+                <button class="filter-btn" data-filter="稻妻">⛩️ 稻妻</button>
+                <button class="filter-btn" data-filter="须弥">🌴 须弥</button>
+                <button class="filter-btn" data-filter="枫丹">💧 枫丹</button>
+                <button class="filter-btn" data-filter="纳塔">🔥 纳塔</button>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <span class="filter-label">星级</span>
+            <div class="filter-group" id="starFilters">
+                <button class="filter-btn active" data-filter="all">全部</button>
+                <button class="filter-btn" data-filter="5">⭐⭐⭐⭐⭐ 五星</button>
+                <button class="filter-btn" data-filter="4">⭐⭐⭐⭐ 四星</button>
+            </div>
+        </div>
+
+        <div class="grid" id="characterGrid">
+            {% for char in characters %}
+            <div class="card character-card"
+                 data-element="{{ char.element }}"
+                 data-weapon="{{ char.weapon_type }}"
+                 data-region="{{ char.region }}"
+                 data-stars="{{ char.stars }}"
+                 data-hp="{{ char.hp }}"
+                 data-atk="{{ char.atk }}"
+                 data-def="{{ char.defense }}"
+                 data-name="{{ char.name }}"
+                 data-name-en="{{ char.name_en }}"
+                 data-description="{{ char.description|escapejs }}"
+                 data-talents="{{ char.talents|escapejs }}"
+                 data-constellations="{{ char.constellations|escapejs }}"
+                 data-ascension="{{ char.ascension_materials|escapejs }}"
+                 {% if char.portrait %}data-portrait="{{ char.portrait.url }}"{% endif %}>
+                <div class="card-banner"></div>
+                <div class="card-body">
+                    <div class="card-portrait-wrap">
+                        {% if char.portrait %}
+                        <img src="{{ char.portrait.url }}" alt="{{ char.name }}" class="card-portrait-img" loading="lazy">
+                        {% else %}
+                        <div class="card-portrait-placeholder">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">
+                                {% if char.element == '火' %}🔥{% elif char.element == '水' %}💧{% elif char.element == '风' %}🍃{% elif char.element == '雷' %}⚡{% elif char.element == '冰' %}❄️{% elif char.element == '岩' %}🪨{% elif char.element == '草' %}🌿{% endif %}
+                                {{ char.name }}
+                            </div>
+                            <div class="card-title-en">{{ char.name_en }}</div>
+                        </div>
+                        <div class="card-star">
+                            {% if char.stars >= 5 %}⭐⭐⭐⭐⭐{% elif char.stars == 4 %}⭐⭐⭐⭐{% endif %}
+                        </div>
+                    </div>
+                    <div class="card-meta">
+                        <span class="meta-tag tag-element">
+                            {% if char.element == '火' %}🔥{% elif char.element == '水' %}💧{% elif char.element == '风' %}🍃{% elif char.element == '雷' %}⚡{% elif char.element == '冰' %}❄️{% elif char.element == '岩' %}🪨{% elif char.element == '草' %}🌿{% endif %}
+                            {{ char.element }}
+                        </span>
+                        <span class="meta-tag tag-weapon">
+                            {% if char.weapon_type == '单手剑' %}🗡️{% elif char.weapon_type == '双手剑' %}⚔️{% elif char.weapon_type == '长柄武器' %}🔱{% elif char.weapon_type == '弓' %}🏹{% elif char.weapon_type == '法器' %}📖{% endif %}
+                            {{ char.weapon_type }}
+                        </span>
+                        <span class="meta-tag tag-region">{{ char.region }}</span>
+                    </div>
+                    <div class="card-stats">
+                        <div class="card-stat hp">
+                            <span class="stat-val">{{ char.hp }}</span>
+                            <div class="stat-lbl">生命值</div>
+                        </div>
+                        <div class="card-stat atk">
+                            <span class="stat-val">{{ char.atk }}</span>
+                            <div class="stat-lbl">攻击力</div>
+                        </div>
+                        <div class="card-stat def">
+                            <span class="stat-val">{{ char.defense }}</span>
+                            <div class="stat-lbl">防御力</div>
+                        </div>
+                    </div>
+                    {% if char.description %}
+                    <div class="card-desc">{{ char.description|truncatechars:80 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-user-slash"></i>
+                <p>暂无角色数据</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ========== 武器面板 ========== -->
+    <div class="tab-panel" id="panel-weapons">
+        <div class="controls">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="weaponSearch" placeholder="搜索武器名称...">
+            </div>
+        </div>
+        <div class="filter-bar">
+            <span class="filter-label">类型</span>
+            <div class="filter-group" id="weaponTypeFilters">
+                <button class="filter-btn active" data-filter="all">全部</button>
+                <button class="filter-btn" data-filter="单手剑">🗡️ 单手剑</button>
+                <button class="filter-btn" data-filter="双手剑">⚔️ 双手剑</button>
+                <button class="filter-btn" data-filter="长柄武器">🔱 长柄武器</button>
+                <button class="filter-btn" data-filter="弓">🏹 弓</button>
+                <button class="filter-btn" data-filter="法器">📖 法器</button>
+            </div>
+        </div>
+        <div class="grid" id="weaponGrid">
+            <div class="loading-state">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>加载武器数据中...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 圣遗物面板 ========== -->
+    <div class="tab-panel" id="panel-artifacts">
+        <div class="controls">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="artifactSearch" placeholder="搜索圣遗物套装...">
+            </div>
+        </div>
+        <div class="grid" id="artifactGrid">
+            <div class="loading-state">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>加载圣遗物数据中...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== 角色详情弹窗 ========== -->
+<div class="modal-overlay" id="detailModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <div class="modal-title-group">
+                <h2 id="modalName"></h2>
+                <span id="modalNameEn"></span>
+            </div>
+            <button class="modal-close" id="detailModalClose"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-top">
+                <div class="modal-portrait" id="modalPortrait"></div>
+                <div class="modal-info">
+                    <div class="modal-meta" id="modalMeta"></div>
+                    <div class="modal-stats" id="modalStats"></div>
+                    <div class="modal-desc" id="modalDesc"></div>
+                </div>
+            </div>
+            <div class="modal-section">
+                <h3><i class="fas fa-star"></i> 天赋技能</h3>
+                <div class="talent-list" id="modalTalents"></div>
+            </div>
+            <div class="modal-section">
+                <h3><i class="fas fa-crown"></i> 命之座</h3>
+                <div class="constellation-list" id="modalConstellations"></div>
+            </div>
+            <div class="modal-section" id="ascensionSection" style="display:none;">
+                <h3><i class="fas fa-gem"></i> 突破材料</h3>
+                <div class="ascension-content" id="modalAscension"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== 抽卡模拟器弹窗 ========== -->
+<div class="modal-overlay" id="gachaModal">
+    <div class="gacha-container">
+        <div class="gacha-header">
+            <h2>✨ 抽卡模拟器</h2>
+            <p>原神祈愿 · 邂逅提瓦特</p>
+            <button class="modal-close" id="gachaModalClose"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="gacha-body">
+            <div class="gacha-probability">
+                <span class="prob-5">⭐ 概率: 0.6%</span>
+                <span class="prob-4">⭐ 概率: 5.1%</span>
+                <span class="prob-3">⭐ 概率: 94.3%</span>
+                <span class="prob-guarantee">🔀 十连保底四星以上</span>
+            </div>
+            <div class="gacha-result-grid" id="gachaResult">
+                <div class="gacha-placeholder">
+                    <i class="fas fa-gem"></i>
+                    <p>点击下方按钮开始祈愿</p>
+                </div>
+            </div>
+            <div class="gacha-actions">
+                <button class="gacha-pull-btn" id="gachaPullBtn"><i class="fas fa-gem"></i> 十连抽</button>
+                <button class="gacha-pull-btn gacha-single-btn" id="gachaSingleBtn">单抽</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/yuanshen.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+﻿<!DOCTYPE html>
+{% load static %}
+
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>CS:GO · 武器军械库</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/csgo.css' %}">
+</head>
+<body>
+
+<a href="/" class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i> BACK</a>
+
+<div class="container">
+    <div class="header">
+        <h1>CS:GO</h1>
+        <p>— Weapons Arsenal —</p>
+        <span class="total-badge" id="totalBadge"><i class="fas fa-crosshairs"></i> 加载中...</span>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" id="statTotal">—</div><div class="stat-label">武器总数</div></div>
+        <div class="stat-card"><div class="stat-num" id="statPistol">—</div><div class="stat-label">手枪</div></div>
+        <div class="stat-card"><div class="stat-num" id="statRifle">—</div><div class="stat-label">步枪</div></div>
+        <div class="stat-card"><div class="stat-num" id="statSMG">—</div><div class="stat-label">冲锋枪</div></div>
+        <div class="stat-card"><div class="stat-num" id="statSniper">—</div><div class="stat-label">狙击</div></div>
+    </div>
+
+    <div class="controls">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="搜索武器名称...">
+        </div>
+        <div class="filter-group">
+            <button class="filter-btn active" data-filter="all">ALL</button>
+            <button class="filter-btn" data-filter="手枪">手枪</button>
+            <button class="filter-btn" data-filter="步枪">步枪</button>
+            <button class="filter-btn" data-filter="冲锋枪">冲锋枪</button>
+            <button class="filter-btn" data-filter="狙击枪">狙击枪</button>
+            <button class="filter-btn" data-filter="霰弹枪">霰弹枪</button>
+            <button class="filter-btn" data-filter="机枪">机枪</button>
+        </div>
+    </div>
+
+    <div class="grid" id="weaponGrid"></div>
+
+    <!-- 地图板块 -->
+    <div class="map-section">
+        <div class="map-section-title">🗺️ Competitive Maps</div>
+        <div class="map-grid" id="mapGrid"></div>
+    </div>
+</div>
+
+<script src="{% static 'js/csgo.js' %}"></script>
+</body>
+</html>

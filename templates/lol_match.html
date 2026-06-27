@@ -1,0 +1,82 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>战绩查询 · 英雄联盟 | GameAssistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&amp;family=Cinzel:wght@600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/lol.css' %}">
+<link rel="stylesheet" href="{% static 'css/lol_match.css' %}">
+</head>
+<body>
+<a href="/lol/" class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i> 返回图鉴</a>
+
+<div class="match-container">
+    <div class="header" style="padding-top:3rem;">
+        <h1 style="font-size:clamp(1.8rem,5vw,2.8rem)">召 唤 师 战 绩</h1>
+        <p>M A T C H &nbsp; H I S T O R Y</p>
+    </div>
+
+    <div class="match-search">
+        <h2><i class="fas fa-search"></i> 查询战绩</h2>
+        <form class="search-form" id="searchForm">
+            <div class="search-field">
+                <label>召唤师名称</label>
+                <input type="text" id="searchName" placeholder="如: Hide on bush" autocomplete="off">
+            </div>
+            <div class="search-field" style="flex:0 1 100px;min-width:80px;">
+                <label>Tag</label>
+                <input type="text" id="searchTag" placeholder="#KR1" autocomplete="off">
+            </div>
+            <div class="search-field" style="flex:0 1 160px;min-width:130px;">
+                <label>服务器</label>
+                <select id="searchRegion">
+                    {% for group in region_groups %}
+                    <optgroup label="{{ group.label }}">
+                        {% for opt in group.options %}
+                        <option value="{{ opt.id }}" {% if opt.id == 'KR' and not forloop.parentloop.counter0 %}selected{% endif %} {% if opt.disabled %}disabled{% endif %}>{{ opt.label }}</option>
+                        {% endfor %}
+                    </optgroup>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="search-btn" id="searchBtn"><i class="fas fa-search"></i> 查询</button>
+        </form>
+
+        {% if not has_api_key %}
+        <div class="note-api" style="margin-top:1rem;">
+            ⚠️ 尚未配置 <strong>RIOT_API_KEY</strong>。请在 <code>gameassistant/settings.py</code> 中填入从
+            <a href="https://developer.riotgames.com/" target="_blank">Riot Developer Portal</a> 获取的 API Key
+            （注册免费，2 分钟即可）。
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="match-results" id="matchResults">
+        <div class="summoner-card" id="summonerCard"></div>
+        <div class="match-loading" id="matchLoading" style="display:none;">
+            <div class="spinner"></div><p>查询中...</p>
+        </div>
+        <div class="match-error" id="matchError" style="display:none;"></div>
+        <div class="empty-state" id="matchEmpty" style="display:none;">暂无战绩数据</div>
+        <div class="match-list" id="matchList"></div>
+
+        <div id="cnNotice" style="display:none;">
+            <div class="match-error"></div>
+            <div class="match-search" style="margin-top:1rem;text-align:center;">
+                <p style="color:var(--text-dim);margin-bottom:1rem;">👇 推荐使用以下平台查询国服战绩</p>
+                <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+                    <a href="https://op.gg/" target="_blank" class="search-btn" style="text-decoration:none;display:inline-block;background:linear-gradient(135deg,#5383e8,#3b5fc0);">OP.GG 查战绩</a>
+                    <a href="https://u.gg/" target="_blank" class="search-btn" style="text-decoration:none;display:inline-block;background:linear-gradient(135deg,#7264d4,#4a3db8);">U.GG 查战绩</a>
+                    <a href="https://www.wegame.com.cn/" target="_blank" class="search-btn" style="text-decoration:none;display:inline-block;background:linear-gradient(135deg,#333,#555);">WeGame 客户端</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/lol_match.js' %}"></script>
+</body>
+</html>

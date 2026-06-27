@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英雄联盟 · 召唤师图鉴 | GameAssistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/lol.css' %}">
+</head>
+<body>
+<a href="/lol/match/" class="back-btn" style="left:auto;right:1.2rem;background:rgba(200,155,60,0.1);border-color:var(--border-active);"><i class="fas fa-history"></i> 战绩查询</a>
+<a href="/" class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i> 返回首页</a>
+<div class="container">
+<div class="header"><h1>英雄联盟</h1><p>L E A G U E &nbsp; O F &nbsp; L E G E N D S</p></div>
+<div class="stats-row" id="statsRow"></div>
+<div class="controls">
+<div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="搜索英雄名称..."></div>
+<button class="filter-btn active" data-filter="all">全部</button>
+<button class="filter-btn" data-filter="上单">上单</button>
+<button class="filter-btn" data-filter="打野">打野</button>
+<button class="filter-btn" data-filter="中单">中单</button>
+<button class="filter-btn" data-filter="ADC">ADC</button>
+<button class="filter-btn" data-filter="辅助">辅助</button>
+<select class="sort-select" id="sortSelect"><option value="default">默认排序</option><option value="tier">按梯度</option><option value="difficulty-asc">难度 ↑</option><option value="difficulty-desc">难度 ↓</option><option value="name">名称</option></select>
+</div>
+<div class="grid" id="championGrid"></div>
+<div class="modal-overlay hidden" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+<div class="modal" id="modal"><button class="modal-close" onclick="closeModal()">&times;</button>
+<div class="modal-hero" id="modalHero"><div class="modal-hero-info"><h2 id="modalName"></h2><div class="sub" id="modalSub"></div></div></div>
+<div class="modal-tabs" id="modalTabs"><button class="modal-tab active" data-tab="abilities">技能</button><button class="modal-tab" data-tab="build">出装</button><button class="modal-tab" data-tab="runes">符文</button><button class="modal-tab" data-tab="counters">克制</button><button class="modal-tab" data-tab="lore">背景</button></div>
+<div class="modal-content" id="modalContent"></div>
+</div></div>
+</div>
+<script>
+var champions = {{ champions_json|safe }};
+</script>
+<script src="{% static 'js/lol.js' %}"></script>
+</body>
+</html>

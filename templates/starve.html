@@ -1,0 +1,310 @@
+﻿<!DOCTYPE html>
+{% load static %}
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>饥荒图鉴 · 暗黑料理百科</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/starve.css' %}">
+</head>
+<body>
+
+<a id="backBtn" class="back-btn" href="/">
+    <i class="fas fa-arrow-left"></i> 返回首页
+</a>
+
+<div class="container">
+    <!-- 标题 -->
+    <div class="header">
+        <h1>🍲 饥荒图鉴</h1>
+        <p>Don't Starve Encyclopedia</p>
+    </div>
+
+    <!-- Tab 导航 -->
+    <div class="tab-nav">
+        <button class="tab-btn active" data-tab="food">
+            <i class="fas fa-utensils"></i> 食物
+            <span class="tab-count">{{ foods|length }}</span>
+        </button>
+        <button class="tab-btn" data-tab="resource">
+            <i class="fas fa-box"></i> 物资
+            <span class="tab-count">{{ resources|length }}</span>
+        </button>
+        <button class="tab-btn" data-tab="character">
+            <i class="fas fa-user"></i> 角色
+            <span class="tab-count">{{ characters|length }}</span>
+        </button>
+    </div>
+
+    <!-- ==================== 食物面板 ==================== -->
+    <div class="tab-panel active" id="tab-food">
+
+        <!-- 统计 -->
+        <div class="stats-row" style="margin-top:1.5rem;">
+            <div class="stat-card"><div class="stat-num" id="statChef">-</div><div class="stat-label">厨师专精</div></div>
+            <div class="stat-card"><div class="stat-num" id="statEffect">-</div><div class="stat-label">有特殊效果</div></div>
+            <div class="stat-card"><div class="stat-num">{{ foods|length }}</div><div class="stat-label">食物总数</div></div>
+        </div>
+
+        <!-- 搜索 & 筛选 -->
+        <div class="controls">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="foodSearch" placeholder="搜索食物名称...">
+            </div>
+            <div class="filter-group" id="foodFilters">
+                <button class="filter-btn active" data-filter="all">全部</button>
+                <button class="filter-btn" data-filter="chef">👨‍🍳 专精</button>
+                <button class="filter-btn" data-filter="hot">🔥 暖身</button>
+                <button class="filter-btn" data-filter="cold">❄️ 降温</button>
+                <button class="filter-btn" data-filter="attack">⚔️ 攻击</button>
+                <button class="filter-btn" data-filter="change">🌀 变身</button>
+                <button class="filter-btn" data-filter="light">💡 发光</button>
+                <button class="filter-btn" data-filter="dry">🏜️ 干燥</button>
+            </div>
+        </div>
+
+        <!-- 食物网格 -->
+        <div class="grid" id="foodGrid">
+            {% for food in foods %}
+            <div class="card food-card" data-chef="{{ food.chef_special }}" data-status="{{ food.character_status_effect }}" data-name="{{ food.food_name }}">
+                <div class="card-img">
+                    {% if food.food_picture %}
+                    <img src="{{ food.food_picture.url }}" alt="{{ food.food_name }}" loading="lazy">
+                    {% else %}
+                    <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;opacity:0.3;">🍲</div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <div class="card-header">
+                        <span class="card-title">{{ food.food_name }}</span>
+                        <div class="card-badges">
+                            {% if food.chef_special == 'T' %}
+                            <span class="badge badge-chef">👨‍🍳 专精</span>
+                            {% endif %}
+                            {% if food.character_status_effect and food.character_status_effect != 'not' %}
+                            <span class="badge badge-status">
+                                {% if food.character_status_effect == 'hot' %}🔥 暖身
+                                {% elif food.character_status_effect == 'cold' %}❄️ 降温
+                                {% elif food.character_status_effect == 'attack' %}⚔️ 攻击
+                                {% elif food.character_status_effect == 'change' %}🌀 变身
+                                {% elif food.character_status_effect == 'light' %}💡 发光
+                                {% elif food.character_status_effect == 'dry' %}🏜️ 干燥
+                                {% endif %}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="stats-bar">
+                        <div class="stat-item stat-hunger">
+                            <div class="stat-icon">🍖</div>
+                            <span class="stat-value">{{ food.hunger_level|default:"-" }}</span>
+                            <div class="stat-label">饥饿</div>
+                        </div>
+                        <div class="stat-item stat-sanity">
+                            <div class="stat-icon">🧠</div>
+                            <span class="stat-value">{{ food.sanity_meter|default:"-" }}</span>
+                            <div class="stat-label">理智</div>
+                        </div>
+                        <div class="stat-item stat-health">
+                            <div class="stat-icon">❤️</div>
+                            <span class="stat-value">{{ food.health_point|default:"-" }}</span>
+                            <div class="stat-label">生命</div>
+                        </div>
+                    </div>
+                    <div class="card-route">
+                        <i class="fas fa-flask"></i> {{ food.food_route|default:"未知配方" }}
+                    </div>
+                    {% if food.remarks %}
+                    <div class="card-remarks"><i class="fas fa-scroll"></i> {{ food.remarks }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ==================== 物资面板 ==================== -->
+    <div class="tab-panel" id="tab-resource">
+
+        <!-- 搜索 & 分类筛选 -->
+        <div class="controls" style="margin-top:1.5rem;">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="resourceSearch" placeholder="搜索物资名称或描述...">
+            </div>
+            <div class="filter-group" id="resourceFilters">
+                <button class="filter-btn active" data-filter="all">全部</button>
+                {% for cat in categories %}
+                <button class="filter-btn" data-filter="{{ cat }}">
+                    {% if cat == 'material' %}🪨 材料
+                    {% elif cat == 'tool' %}🔧 工具
+                    {% elif cat == 'weapon' %}⚔️ 武器
+                    {% elif cat == 'armor' %}🛡️ 防具
+                    {% elif cat == 'light' %}💡 光源
+                    {% elif cat == 'survival' %}🎒 生存
+                    {% elif cat == 'building' %}🏗️ 建筑
+                    {% elif cat == 'refine' %}⚙️ 精炼
+                    {% elif cat == 'magic' %}🔮 魔法
+                    {% elif cat == 'dress' %}👗 服装
+                    {% elif cat == 'food_ingredient' %}🍗 食材
+                    {% else %}📦 其他
+                    {% endif %}
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 物资网格 -->
+        {% if resources %}
+        <div class="grid" id="resourceGrid">
+            {% for res in resources %}
+            <div class="card resource-card" data-category="{{ res.category }}" data-name="{{ res.item_name }}" data-desc="{{ res.item_info }}">
+                <div class="card-img">
+                    {% if res.image %}
+                    <img src="{{ res.image.url }}" alt="{{ res.item_name }}" loading="lazy">
+                    {% else %}
+                    <div class="res-icon" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:3rem;opacity:0.3;color:#8a6a4a;">
+                        {% if res.category == 'material' %}🪨
+                        {% elif res.category == 'tool' %}🔧
+                        {% elif res.category == 'weapon' %}⚔️
+                        {% elif res.category == 'armor' %}🛡️
+                        {% elif res.category == 'light' %}💡
+                        {% elif res.category == 'survival' %}🎒
+                        {% elif res.category == 'building' %}🏗️
+                        {% elif res.category == 'refine' %}⚙️
+                        {% elif res.category == 'magic' %}🔮
+                        {% elif res.category == 'dress' %}👗
+                        {% elif res.category == 'food_ingredient' %}🍗
+                        {% else %}📦
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <div class="card-header">
+                        <span class="card-title">{{ res.item_name }}</span>
+                        <span class="badge badge-category">{{ res.get_category_display }}</span>
+                    </div>
+
+                    {% if res.crafting_recipe %}
+                    <div class="recipe-line">
+                        <i class="fas fa-hammer"></i> {{ res.crafting_recipe }}
+                    </div>
+                    {% endif %}
+
+                    {% if res.damage or res.durability or res.stack_size %}
+                    <div class="resource-stats">
+                        {% if res.damage %}
+                        <span class="resource-stat res-damage"><i class="fas fa-bolt"></i>{{ res.damage }}</span>
+                        {% endif %}
+                        {% if res.durability %}
+                        <span class="resource-stat res-durability"><i class="fas fa-shield-halved"></i>{{ res.durability }}</span>
+                        {% endif %}
+                        {% if res.stack_size %}
+                        <span class="resource-stat res-stack"><i class="fas fa-cubes"></i>×{{ res.stack_size }}</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if res.tech_level %}
+                    <div class="resource-tech"><i class="fas fa-flask"></i> {{ res.tech_level }}</div>
+                    {% endif %}
+
+                    {% if res.description %}
+                    <div class="resource-desc">{{ res.item_info }}</div>
+                    {% endif %}
+
+                    {% if res.obtain_method %}
+                    <div class="resource-obtain"><i class="fas fa-tree"></i> {{ res.obtain_method }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-box-open"></i>
+            <p>暂未录入物资数据</p>
+            <p style="font-size:0.8rem;margin-top:0.5rem;">通过 Django Admin 后台添加饥荒物资</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ==================== 角色面板 ==================== -->
+    <div class="tab-panel" id="tab-character">
+
+        <!-- 搜索 + 分类筛选 -->
+        <div class="controls" style="margin-top:1.5rem;">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="charSearch" placeholder="搜索角色或Boss名称...">
+            </div>
+            <div class="filter-group" id="charTypeFilters">
+                <button class="filter-btn active" data-filter="all">全部</button>
+                <button class="filter-btn" data-filter="character">🧑 角色 ({{ characters|length }})</button>
+                <button class="filter-btn" data-filter="boss">💀 Boss</button>
+            </div>
+        </div>
+
+        {% if characters %}
+        <div class="grid" id="charGrid">
+            {% for char in characters %}
+            <div class="card character-card" data-name="{{ char.name }}" data-type="{{ char.char_type }}">
+                <div class="card-img">
+                    <div class="char-icon" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:3rem;opacity:0.3;color:#8a7a5a;">🧑</div>
+                </div>
+                <div class="card-body">
+                    <div class="char-name">{{ char.name }}</div>
+                    <div class="stats-bar">
+                        <div class="stat-item stat-health">
+                            <div class="stat-icon">❤️</div>
+                            <span class="stat-value">{{ char.health|default:"-" }}</span>
+                            <div class="stat-label">生命</div>
+                        </div>
+                        <div class="stat-item stat-sanity">
+                            <div class="stat-icon">🧠</div>
+                            <span class="stat-value">{{ char.sanity|default:"-" }}</span>
+                            <div class="stat-label">理智</div>
+                        </div>
+                        <div class="stat-item stat-hunger">
+                            <div class="stat-icon">🍖</div>
+                            <span class="stat-value">{{ char.hunger|default:"-" }}</span>
+                            <div class="stat-label">饥饿</div>
+                        </div>
+                    </div>
+                    {% if char.character_info %}
+                    <div class="char-info">{{ char.character_info }}</div>
+                    {% endif %}
+                    {% if char.char_type == 'boss' %}
+                    {% if char.attack_damage %}
+                    <div class="boss-stat"><i class="fas fa-fist-raised"></i> 攻击力: {{ char.attack_damage }}</div>
+                    {% endif %}
+                    {% if char.spawn_condition %}
+                    <div class="boss-stat"><i class="fas fa-map-marker-alt"></i> 生成: {{ char.spawn_condition }}</div>
+                    {% endif %}
+                    {% if char.drops %}
+                    <div class="boss-stat boss-drops"><i class="fas fa-box-open"></i> 掉落: {{ char.drops }}</div>
+                    {% endif %}
+                    {% endif %}
+                    {% if char.perks %}
+                    <div class="char-perks"><i class="fas fa-star"></i> {{ char.perks }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-users"></i>
+            <p>暂未录入角色数据</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script src="{% static 'js/starve.js' %}"></script>
+</body>
+</html>
